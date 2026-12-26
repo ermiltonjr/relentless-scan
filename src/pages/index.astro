@@ -1,14 +1,18 @@
 ---
-const now = new Date().toLocaleTimeString('pt-BR')
+import { env } from 'cloudflare:workers'
+import Layout from '../layouts/Layout.astro'
+
+const { results: mangas } = await env.DB.prepare('SELECT slug, title FROM mangas ORDER BY title').all<{
+  slug: string
+  title: string
+}>()
 ---
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Relentless Scan</title>
-  </head>
-  <body>
-    <h1>Relentless Scan</h1>
-    <p>Página gerada no servidor às {now}</p>
-  </body>
-</html>
+<Layout title="Relentless Scan">
+  <h1>Mangás</h1>
+  {mangas.length === 0 && <p>Nenhum mangá cadastrado ainda.</p>}
+  <ul>
+    {mangas.map((manga) => (
+      <li><a href={`/manga/${manga.slug}`}>{manga.title}</a></li>
+    ))}
+  </ul>
+</Layout>

@@ -1,0 +1,39 @@
+---
+import { env } from 'cloudflare:workers'
+import Layout from '../../../layouts/Layout.astro'
+
+const { slug } = Astro.params
+
+const manga = await env.DB.prepare('SELECT id, title FROM mangas WHERE slug = ?')
+  .bind(slug)
+  .first<{ id: number; title: string }>()
+
+let chapters: { number: number; title: string | null }[] = []
+
+if (manga) {
+  const query = await env.DB.prepare('SELECT number, title FROM chapters WHERE manga_id = ? ORDER BY number DESC')
+    .bind(manga.id)
+    .all<{ number: number; title: string | null }>()
+  chapters = query.results
+} else {
+  Astro.response.status = 404
+}
+---
+<Layout title={manga?.title ?? 'Mangá não encontrado'}>
+  {manga ? (
+    <>
+      <h1>{manga.title}</h1>
+      {chapters.length === 0 && <p>Nenhum capítulo ainda.</p>}
+      <ul>
+        {chapters.map((chapter) => (
+          <li>
+            <a href={`/manga/${slug}/ler/${chapter.number}`}>Capítulo {chapter.number}</a>
+            {chapter.title && ` - ${chapter.title}`}
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <h1>Mangá não encontrado</h1>
+  )}
+</Layout>

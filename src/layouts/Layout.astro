@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+---
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <a href="/">Relentless Scan</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
