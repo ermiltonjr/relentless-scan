@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build"
+    "build": "astro build",
+    "upload": "bun --env-file=.dev.vars upload.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
     "astro": "^7.5.3"
   },
   "devDependencies": {
+    "@types/bun": "^1.5.0",
     "cf": "^1.4.0"
   }
 }
