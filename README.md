@@ -6,12 +6,12 @@ No ar em <https://relentless-scan.pages.dev>.
 
 ## O que o site tem
 
-- **Início:** lista dos mangás disponíveis.
-- **Página do mangá:** lista de capítulos.
-- **Leitor:** as páginas em sequência, com navegação para o capítulo anterior e o próximo. As 3 primeiras imagens carregam com prioridade, e as demais conforme a rolagem (*lazy loading*).
+- **Início:** capas dos mangás disponíveis, com o último capítulo de cada um.
+- **Página do mangá:** capa, descrição, botão para começar a ler e lista de capítulos.
+- **Leitor:** as páginas em sequência, com navegação para o capítulo anterior e o próximo, no topo e no fim. As 3 primeiras imagens carregam com prioridade, e as demais conforme a rolagem (*lazy loading*).
 - **Envio de capítulos:** rotas protegidas por token e um script que envia uma pasta de imagens de uma vez.
 
-Login de leitor, busca, capas e comentários não fazem parte desta primeira versão.
+Login de leitor, busca, comentários e edição de um mangá já cadastrado não fazem parte desta primeira versão.
 
 ## Tecnologias
 
@@ -43,7 +43,15 @@ pnpm dev
 
 ## Como enviar um capítulo
 
-O mangá precisa existir antes (`POST /api/admin/mangas` com `slug` e `title`).
+O mangá precisa existir antes. As rotas pedem o cabeçalho `Authorization: Bearer <token>`:
+
+| Ação | Rota |
+|---|---|
+| Cadastrar mangá | `POST /api/admin/mangas` com `slug`, `title` e `description` (opcional) |
+| Enviar ou trocar a capa | `PUT /api/admin/mangas/<slug>/cover`, com a imagem (WebP, JPEG ou PNG) no corpo |
+| Apagar mangá, capítulos e imagens | `DELETE /api/admin/mangas/<slug>` (não tem como desfazer) |
+
+Depois de atualizar o código, aplique as migrações novas no banco remoto (o mesmo comando de `d1 migrations apply`, sem `--local`) antes de publicar.
 
 No seu computador, com `pnpm dev` rodando:
 
