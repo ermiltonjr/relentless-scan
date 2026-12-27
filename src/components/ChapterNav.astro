@@ -1,0 +1,23 @@
+---
+interface Props {
+  slug: string
+  previous: number | null
+  next: number | null
+}
+
+const { slug, previous, next } = Astro.props
+---
+<nav aria-label="Capítulos">
+  {previous !== null && <a href={`/manga/${slug}/ler/${previous}`}>Anterior</a>}
+  <a href={`/manga/${slug}`}>Capítulos</a>
+  {next !== null && <a href={`/manga/${slug}/ler/${next}`}>Próximo</a>}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem;
+  }
+</style>
