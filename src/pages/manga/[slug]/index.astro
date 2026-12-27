@@ -21,7 +21,10 @@ if (manga) {
 
 const first = chapters.at(-1)
 ---
-<Layout title={manga?.title ?? 'Mangá não encontrado'}>
+<Layout
+  title={manga ? `${manga.title} PT-BR - Todos os capítulos | Relentless Scan` : 'Mangá não encontrado'}
+  description={manga ? `Leia ${manga.title} em português (PT-BR). ${manga.description ?? ''}`.replace(/\s+/g, ' ').slice(0, 160) : undefined}
+>
   {manga ? (
     <>
       <div class="details">

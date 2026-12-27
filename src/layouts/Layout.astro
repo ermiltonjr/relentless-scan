@@ -1,15 +1,19 @@
 ---
 interface Props {
   title: string
+  description?: string
 }
 
-const { title } = Astro.props
+const { title, description = 'Mangás em português (PT-BR), traduzidos de fã para fã.' } = Astro.props
+const canonical = Astro.response.status === 404 ? null : new URL(Astro.url.pathname, Astro.site)
 ---
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical.href} />}
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" />

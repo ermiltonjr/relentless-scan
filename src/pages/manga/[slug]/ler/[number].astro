@@ -40,7 +40,10 @@ if (chapter) {
 
 const title = chapter ? `${chapter.title} - Capítulo ${chapter.number}` : 'Capítulo não encontrado'
 ---
-<Layout title={title}>
+<Layout
+  title={chapter ? `${chapter.title} Capítulo ${chapter.number} PT-BR | Relentless Scan` : title}
+  description={chapter ? `Leia ${chapter.title} cap ${chapter.number} em português (PT-BR) online na Relentless Scan.` : undefined}
+>
   <h1>{title}</h1>
   {chapter && (
     <>
