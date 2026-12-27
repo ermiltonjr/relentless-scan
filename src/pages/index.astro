@@ -2,17 +2,52 @@
 import { env } from 'cloudflare:workers'
 import Layout from '../layouts/Layout.astro'
 
-const { results: mangas } = await env.DB.prepare('SELECT slug, title FROM mangas ORDER BY title').all<{
+const { results: mangas } = await env.DB.prepare('SELECT slug, title, cover_key FROM mangas ORDER BY title').all<{
   slug: string
   title: string
+  cover_key: string | null
 }>()
 ---
 <Layout title="Relentless Scan">
   <h1>Mangás</h1>
   {mangas.length === 0 && <p>Nenhum mangá cadastrado ainda.</p>}
-  <ul>
+  <ul class="grid">
     {mangas.map((manga) => (
-      <li><a href={`/manga/${manga.slug}`}>{manga.title}</a></li>
+      <li>
+        <a href={`/manga/${manga.slug}`}>
+          {manga.cover_key ? <img src={`/img/${manga.cover_key}`} alt="" loading="lazy" /> : <span class="blank" />}
+          {manga.title}
+        </a>
+      </li>
     ))}
   </ul>
 </Layout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+
+  .grid li {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .grid a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .grid img,
+  .blank {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    margin-bottom: 0.5rem;
+    background: var(--surface);
+  }
+</style>

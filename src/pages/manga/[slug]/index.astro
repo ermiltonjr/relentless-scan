@@ -4,9 +4,9 @@ import Layout from '../../../layouts/Layout.astro'
 
 const { slug } = Astro.params
 
-const manga = await env.DB.prepare('SELECT id, title FROM mangas WHERE slug = ?')
+const manga = await env.DB.prepare('SELECT id, title, description, cover_key FROM mangas WHERE slug = ?')
   .bind(slug)
-  .first<{ id: number; title: string }>()
+  .first<{ id: number; title: string; description: string | null; cover_key: string | null }>()
 
 let chapters: { number: number; title: string | null }[] = []
 
@@ -18,11 +18,20 @@ if (manga) {
 } else {
   Astro.response.status = 404
 }
+
+const first = chapters.at(-1)
 ---
 <Layout title={manga?.title ?? 'Mangá não encontrado'}>
   {manga ? (
     <>
-      <h1>{manga.title}</h1>
+      <div class="details">
+        {manga.cover_key && <img src={`/img/${manga.cover_key}`} alt={`Capa de ${manga.title}`} />}
+        <div>
+          <h1>{manga.title}</h1>
+          {manga.description && <p class="description">{manga.description}</p>}
+          {first && <a class="start" href={`/manga/${slug}/ler/${first.number}`}>Começar a ler</a>}
+        </div>
+      </div>
       {chapters.length === 0 && <p>Nenhum capítulo ainda.</p>}
       <ul>
         {chapters.map((chapter) => (
@@ -37,3 +46,38 @@ if (manga) {
     <h1>Mangá não encontrado</h1>
   )}
 </Layout>
+
+<style>
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 0;
+  }
+
+  .details img {
+    width: 220px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    margin: 0 auto;
+  }
+
+  .details > div {
+    flex: 1 1 280px;
+  }
+
+  h1 {
+    margin-top: 0;
+  }
+
+  .description {
+    white-space: pre-line;
+  }
+
+  .start {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background: var(--accent);
+    text-decoration: none;
+  }
+</style>
