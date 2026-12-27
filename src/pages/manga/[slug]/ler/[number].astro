@@ -1,0 +1,80 @@
+---
+import { env } from 'cloudflare:workers'
+import Layout from '../../../../layouts/Layout.astro'
+
+const { slug, number } = Astro.params
+
+const chapter = await env.DB.prepare(
+  `SELECT chapters.id, chapters.manga_id, chapters.number, mangas.title
+   FROM chapters JOIN mangas ON mangas.id = chapters.manga_id
+   WHERE mangas.slug = ? AND chapters.number = ?`,
+)
+  .bind(slug, Number(number))
+  .first<{ id: number; manga_id: number; number: number; title: string }>()
+
+let pages: { number: number; file_key: string; width: number; height: number }[] = []
+let previous: number | null = null
+let next: number | null = null
+
+if (chapter) {
+  const query = await env.DB.prepare(
+    'SELECT number, file_key, width, height FROM pages WHERE chapter_id = ? ORDER BY number',
+  )
+    .bind(chapter.id)
+    .all<{ number: number; file_key: string; width: number; height: number }>()
+  pages = query.results
+
+  const neighbors = await env.DB.prepare(
+    `SELECT
+       (SELECT MAX(number) FROM chapters WHERE manga_id = ?1 AND number < ?2) AS previous,
+       (SELECT MIN(number) FROM chapters WHERE manga_id = ?1 AND number > ?2) AS next`,
+  )
+    .bind(chapter.manga_id, chapter.number)
+    .first<{ previous: number | null; next: number | null }>()
+  previous = neighbors?.previous ?? null
+  next = neighbors?.next ?? null
+} else {
+  Astro.response.status = 404
+}
+
+const title = chapter ? `${chapter.title} - Capítulo ${chapter.number}` : 'Capítulo não encontrado'
+---
+<Layout title={title}>
+  <h1>{title}</h1>
+  {chapter && (
+    <>
+      {pages.length === 0 && <p>Nenhuma página ainda.</p>}
+      {pages.map((page, index) => (
+        <img
+          src={`/img/${page.file_key}`}
+          alt={`Página ${page.number}`}
+          width={page.width}
+          height={page.height}
+          loading={index < 3 ? 'eager' : 'lazy'}
+          fetchpriority={index < 3 ? 'high' : undefined}
+        />
+      ))}
+      <nav>
+        {previous !== null && <a href={`/manga/${slug}/ler/${previous}`}>Anterior</a>}
+        <a href={`/manga/${slug}`}>Capítulos</a>
+        {next !== null && <a href={`/manga/${slug}/ler/${next}`}>Próximo</a>}
+      </nav>
+    </>
+  )}
+</Layout>
+
+<style>
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+  }
+</style>
